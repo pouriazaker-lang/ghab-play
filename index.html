@@ -1,0 +1,18 @@
+<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>قاب خاطره</title>
+<style>body{background:#fffbf4;color:#095e57;text-align:center;margin:30vh 6vw;font:21px/2 Tahoma,sans-serif}button{background:#095e57;color:white;padding:10px 25px;border-radius:16px;border:none;font:inherit}</style>
+<h1>قاب خاطره</h1><p id="msg">بازی در حال باز شدن است…</p><button hidden onclick="location.reload()">تلاش دوباره</button>
+<script>
+(async()=>{
+const key=location.hash.slice(1);
+const msg=document.querySelector('#msg');
+if(!/^[a-f0-9]{64}$/.test(key)){msg.textContent='لطفاً لینک کامل بازی را از داخل پیام باز کنید.';return}
+try{
+const k=await crypto.subtle.importKey('raw',Uint8Array.from(key.match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['decrypt']);
+const r=await fetch('./play.bin',{credentials:'omit',redirect:'error'});
+if(!r.ok)throw Error();
+const b=new Uint8Array(await r.arrayBuffer());
+const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.subarray(12));
+document.open();document.write(new TextDecoder().decode(data));document.close();
+}catch(e){msg.textContent='بازی باز نشد. اتصال اینترنت و کامل بودن لینک را بررسی کنید.';document.querySelector('button').hidden=false}
+})();
+</script></html>
